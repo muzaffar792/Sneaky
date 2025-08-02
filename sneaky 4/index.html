@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sneaky 4</title>
+    <link rel="icon" href="./imagines/ChatGPT Image 2 авг. 2025 г., 22_02_33.png" type="image/x-icon" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: monospace;
+            background: #0f0f23;
+            color: #00ff00;
+            overflow: hidden;
+            image-rendering: pixelated;
+            image-rendering: -moz-crisp-edges;
+        }
+        
+        #gameContainer {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(45deg, #0f0f23 25%, #1a1a3a 25%, #1a1a3a 50%, #0f0f23 50%);
+            background-size: 40px 40px;
+        }
+        
+        /* Loading Screen */
+        #loadingScreen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #0f0f23;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .snake-logo {
+            width: 200px;
+            height: 200px;
+            background: #00ff00;
+            border: 4px solid #ffffff;
+            margin-bottom: 40px;
+            position: relative;
+            background-image: 
+                radial-gradient(circle at 25% 25%, #44ff44 20%, transparent 20%),
+                radial-gradient(circle at 75% 25%, #44ff44 20%, transparent 20%),
+                linear-gradient(45deg, #00ff00 0%, #22aa22 100%);
+        }
+        
+        .loading-bar {
+            width: 300px;
+            height: 20px;
+            border: 3px solid #00ff00;
+            background: #000;
+            position: relative;
+            margin-bottom: 20px;
+        }
+        
+        .loading-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00ff00, #44ff44);
+            width: 0%;
+            transition: width 0.1s;
+        }
+        
+        .loading-text {
+            font-size: 24px;
+            color: #00ff00;
+            text-shadow: 2px 2px 0 #000;
+        }
+        
+        /* Menu Screen */
+        #menuScreen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0f0f23, #1a1a3a);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+        }
+        
+        .game-title {
+            font-size: 72px;
+            color: #00ff00;
+            text-shadow: 4px 4px 0 #000;
+            margin-bottom: 50px;
+            letter-spacing: 5px;
+        }
+        
+        .menu-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .pixel-button {
+            background: #00ff00;
+            color: #000;
+            border: 4px solid #ffffff;
+            padding: 15px 40px;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+            min-width: 200px;
+            transition: all 0.1s;
+            box-shadow: 4px 4px 0 #000;
+        }
+        
+        .pixel-button:hover {
+            background: #44ff44;
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0 #000;
+        }
+        
+        .pixel-button:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0 #000;
+        }
+        
+        /* Settings Screen */
+        #settingsScreen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 15, 35, 0.95);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 998;
+        }
+        
+        .settings-panel {
+            background: #1a1a3a;
+            border: 4px solid #00ff00;
+            padding: 40px;
+            border-radius: 0;
+            box-shadow: 8px 8px 0 #000;
+        }
+        
+        .setting-group {
+            margin-bottom: 30px;
+        }
+        
+        .setting-label {
+            font-size: 20px;
+            color: #00ff00;
+            margin-bottom: 10px;
+            display: block;
+        }
+        
+        .setting-options {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .option-button {
+            background: #333;
+            color: #00ff00;
+            border: 2px solid #00ff00;
+            padding: 8px 16px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        
+        .option-button.active {
+            background: #00ff00;
+            color: #000;
+        }
+        
+        .volume-slider {
+            width: 200px;
+            height: 20px;
+            background: #333;
+            border: 2px solid #00ff00;
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .volume-fill {
+            height: 100%;
+            background: #00ff00;
+            width: 50%;
+        }
+        
+        /* Game Screen */
+        #gameScreen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+        }
+        
+        #gameCanvas {
+            background: #000;
+            display: block;
+            margin: 0 auto;
+            border: 4px solid #00ff00;
+            image-rendering: pixelated;
+        }
+        
+        .game-ui {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: #00ff00;
+            font-size: 24px;
+            text-shadow: 2px 2px 0 #000;
+        }
+        
+        .game-controls {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .small-button {
+            background: #ff0000;
+            color: #fff;
+            border: 2px solid #ffffff;
+            padding: 8px 16px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        
+        .small-button.restart {
+            background: #ffff00;
+            color: #000;
+        }
+        
+        /* Game Over Screen */
+        #gameOverScreen {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #1a1a3a;
+            border: 4px solid #ff0000;
+            padding: 40px;
+            text-align: center;
+            display: none;
+            z-index: 997;
+            box-shadow: 8px 8px 0 #000;
+        }
+        
+        .game-over-title {
+            font-size: 48px;
+            color: #ff0000;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 0 #000;
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <!-- Loading Screen -->
+        <div id="loadingScreen">
+            <div class="snake-logo"></div>
+            <div class="loading-bar">
+                <div class="loading-fill" id="loadingFill"></div>
+            </div>
+            <div class="loading-text">LOADING...</div>
+        </div>
+        
+        <!-- Menu Screen -->
+        <div id="menuScreen">
+            <div class="game-title">SNAKE 2D</div>
+            <div class="menu-buttons">
+                <button class="pixel-button" onclick="startGame()">START</button>
+                <button class="pixel-button" onclick="showSettings()">SETTINGS</button>
+            </div>
+        </div>
+        
+        <!-- Settings Screen -->
+        <div id="settingsScreen">
+            <div class="settings-panel">
+                <div class="setting-group">
+                    <label class="setting-label">SPEED:</label>
+                    <div class="setting-options">
+                        <button class="option-button" onclick="setSpeed('easy')">EASY</button>
+                        <button class="option-button active" onclick="setSpeed('normal')">NORMAL</button>
+                        <button class="option-button" onclick="setSpeed('hard')">HARD</button>
+                        <button class="option-button" onclick="setSpeed('professional')">PRO</button>
+                    </div>
+                </div>
+                
+                <div class="setting-group">
+                    <label class="setting-label">SKINS:</label>
+                    <div class="setting-options">
+                        <button class="option-button active" onclick="setSnakeColor('green')">GREEN</button>
+                        <button class="option-button" onclick="setSnakeColor('blue')">BLUE</button>
+                        <button class="option-button" onclick="setSnakeColor('red')">RED</button>
+                    </div>
+                </div>
+                
+                <div class="setting-group">
+                    <label class="setting-label">VOLUME:</label>
+                    <div class="volume-slider" onclick="setVolume(event)">
+                        <div class="volume-fill" id="volumeFill"></div>
+                    </div>
+                </div>
+                
+                <div class="setting-group">
+                    <button class="pixel-button" onclick="hideSettings()">ORQAGA</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Game Screen -->
+        <div id="gameScreen">
+            <div class="game-ui">
+                <div>BALL: <span id="score">0</span></div>
+            </div>
+            <div class="game-controls">
+                <button class="small-button restart" onclick="restartGame()">RESTART</button>
+                <button class="small-button" onclick="exitGame()">EXIT</button>
+            </div>
+            <canvas id="gameCanvas"></canvas>
+        </div>
+        
+        <!-- Game Over Screen -->
+        <div id="gameOverScreen">
+            <div class="game-over-title">GAME OVER</div>
+            <div style="font-size: 24px; color: #00ff00; margin-bottom: 20px;">
+                BALL: <span id="finalScore">0</span>
+            </div>
+            <div style="display: flex; gap: 20px; justify-content: center;">
+                <button class="pixel-button" onclick="restartGame()">RESTART</button>
+                <button class="pixel-button" onclick="exitGame()">MENU</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Oyun sozlamalari
+        let gameSettings = {
+            speed: 'normal',
+            snakeColor: 'green',
+            volume: 0.5
+        };
+        
+        let speeds = {
+            easy: 200,
+            normal: 150,
+            hard: 100,
+            professional: 60
+        };
+        
+        let snakeColors = {
+            green: '#00ff00',
+            blue: '#0088ff',
+            red: '#ff0000'
+        };
+        
+        // Canvas va oyun o'zgaruvchilari
+        let canvas, ctx;
+        let snake = [];
+        let food = {};
+        let dx = 0, dy = 0;
+        let score = 0;
+        let gameRunning = false;
+        let gameInterval;
+        let gridSize = 20;
+        
+        // Audio kontekst
+        let audioContext;
+        let sounds = {};
+        
+        // Loading animatsiyasi
+        window.addEventListener('load', () => {
+            let progress = 0;
+            const loadingFill = document.getElementById('loadingFill');
+            
+            const loadingInterval = setInterval(() => {
+                progress += Math.random() * 15;
+                if (progress >= 100) {
+                    progress = 100;
+                    clearInterval(loadingInterval);
+                    setTimeout(showMenu, 500);
+                }
+                loadingFill.style.width = progress + '%';
+            }, 100);
+        });
+        
+        function showMenu() {
+            document.getElementById('loadingScreen').style.display = 'none';
+            document.getElementById('menuScreen').style.display = 'flex';
+            initAudio();
+        }
+        
+        function initAudio() {
+            try {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                createSounds();
+            } catch (e) {
+                console.log('Audio not supported');
+            }
+        }
+        
+        function createSounds() {
+            // Olma yeyish ovozi
+            sounds.eat = createTone(800, 0.1);
+            // Game Over ovozi
+            sounds.gameOver = createTone(200, 0.5);
+        }
+        
+        function createTone(frequency, duration) {
+            return () => {
+                if (!audioContext || gameSettings.volume === 0) return;
+                
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.value = frequency;
+                oscillator.type = 'square';
+                
+                gainNode.gain.setValueAtTime(gameSettings.volume * 0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + duration);
+            };
+        }
+        
+        function playSound(soundName) {
+            if (sounds[soundName]) {
+                sounds[soundName]();
+            }
+        }
+        
+        function showSettings() {
+            document.getElementById('settingsScreen').style.display = 'flex';
+        }
+        
+        function hideSettings() {
+            document.getElementById('settingsScreen').style.display = 'none';
+        }
+        
+        function setSpeed(speed) {
+            gameSettings.speed = speed;
+            document.querySelectorAll('.setting-options .option-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+        
+        function setSnakeColor(color) {
+            gameSettings.snakeColor = color;
+            const buttons = event.target.parentElement.children;
+            for (let btn of buttons) {
+                btn.classList.remove('active');
+            }
+            event.target.classList.add('active');
+        }
+        
+        function setVolume(event) {
+            const rect = event.target.getBoundingClientRect();
+            const x = event.clientX - rect.left;
+            const volume = x / rect.width;
+            gameSettings.volume = Math.max(0, Math.min(1, volume));
+            document.getElementById('volumeFill').style.width = (gameSettings.volume * 100) + '%';
+        }
+        
+        function startGame() {
+            document.getElementById('menuScreen').style.display = 'none';
+            document.getElementById('gameScreen').style.display = 'block';
+            
+            canvas = document.getElementById('gameCanvas');
+            ctx = canvas.getContext('2d');
+            
+            // Canvas o'lchamini to'liq ekran qilish
+            canvas.width = window.innerWidth - 40;
+            canvas.height = window.innerHeight - 120;
+            
+            // Gridni hisoblash
+            gridSize = 20;
+            const cols = Math.floor(canvas.width / gridSize);
+            const rows = Math.floor(canvas.height / gridSize);
+            
+            // Canvas o'lchamini grid bo'yicha sozlash
+            canvas.width = cols * gridSize;
+            canvas.height = rows * gridSize;
+            
+            initGame();
+        }
+        
+        function initGame() {
+            snake = [{x: 10, y: 10}];
+            dx = 0;
+            dy = 0;
+            score = 0;
+            gameRunning = true;
+            
+            document.getElementById('score').textContent = score;
+            document.getElementById('gameOverScreen').style.display = 'none';
+            
+            generateFood();
+            gameLoop();
+        }
+        
+        function generateFood() {
+            const cols = canvas.width / gridSize;
+            const rows = canvas.height / gridSize;
+            
+            do {
+                food = {
+                    x: Math.floor(Math.random() * cols),
+                    y: Math.floor(Math.random() * rows)
+                };
+            } while (snake.some(segment => segment.x === food.x && segment.y === food.y));
+        }
+        
+        function gameLoop() {
+            if (!gameRunning) return;
+            
+            clearInterval(gameInterval);
+            gameInterval = setInterval(() => {
+                update();
+                draw();
+            }, speeds[gameSettings.speed]);
+        }
+        
+        function update() {
+            if (!gameRunning) return;
+            
+            const head = {x: snake[0].x + dx, y: snake[0].y + dy};
+            
+            // Devor tekshiruvi
+            const cols = canvas.width / gridSize;
+            const rows = canvas.height / gridSize;
+            
+            if (head.x < 0 || head.x >= cols || head.y < 0 || head.y >= rows) {
+                gameOver();
+                return;
+            }
+            
+            // O'zi bilan to'qnashish
+            if (snake.some(segment => segment.x === head.x && segment.y === head.y)) {
+                gameOver();
+                return;
+            }
+            
+            snake.unshift(head);
+            
+            // Ovqat yeyish
+            if (head.x === food.x && head.y === food.y) {
+                score++;
+                document.getElementById('score').textContent = score;
+                playSound('eat');
+                generateFood();
+                
+                // Yeyish animatsiyasi
+                animateEating();
+            } else {
+                snake.pop();
+            }
+        }
+        
+        function animateEating() {
+            // Ovqat joyida kichik partikl effekti
+            const particles = [];
+            for (let i = 0; i < 8; i++) {
+                particles.push({
+                    x: food.x * gridSize + gridSize / 2,
+                    y: food.y * gridSize + gridSize / 2,
+                    vx: (Math.random() - 0.5) * 4,
+                    vy: (Math.random() - 0.5) * 4,
+                    life: 10
+                });
+            }
+            
+            const animateParticles = () => {
+                ctx.fillStyle = '#ffff00';
+                particles.forEach((p, index) => {
+                    if (p.life <= 0) {
+                        particles.splice(index, 1);
+                        return;
+                    }
+                    
+                    ctx.fillRect(p.x, p.y, 4, 4);
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.life--;
+                });
+                
+                if (particles.length > 0) {
+                    requestAnimationFrame(animateParticles);
+                }
+            };
+            
+            animateParticles();
+        }
+        
+        function draw() {
+            // Orqa fonni tozalash
+            ctx.fillStyle = '#000011';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Grid chizish
+            ctx.strokeStyle = '#001122';
+            ctx.lineWidth = 1;
+            for (let x = 0; x <= canvas.width; x += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, canvas.height);
+                ctx.stroke();
+            }
+            for (let y = 0; y <= canvas.height; y += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(canvas.width, y);
+                ctx.stroke();
+            }
+            
+            // Ovqatni chizish
+            ctx.fillStyle = '#ff4444';
+            ctx.fillRect(food.x * gridSize + 2, food.y * gridSize + 2, gridSize - 4, gridSize - 4);
+            
+            // Olma detallari
+            ctx.fillStyle = '#ff6666';
+            ctx.fillRect(food.x * gridSize + 4, food.y * gridSize + 4, gridSize - 8, gridSize - 8);
+            
+            // Ilonni chizish
+            const color = snakeColors[gameSettings.snakeColor];
+            snake.forEach((segment, index) => {
+                if (index === 0) {
+                    // Bosh
+                    ctx.fillStyle = color;
+                    ctx.fillRect(segment.x * gridSize + 1, segment.y * gridSize + 1, gridSize - 2, gridSize - 2);
+                    
+                    // Ko'zlar
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(segment.x * gridSize + 4, segment.y * gridSize + 4, 4, 4);
+                    ctx.fillRect(segment.x * gridSize + 12, segment.y * gridSize + 4, 4, 4);
+                    
+                    ctx.fillStyle = '#000000';
+                    ctx.fillRect(segment.x * gridSize + 5, segment.y * gridSize + 5, 2, 2);
+                    ctx.fillRect(segment.x * gridSize + 13, segment.y * gridSize + 5, 2, 2);
+                } else {
+                    // Tana
+                    const darkness = Math.min(0.3, index * 0.02);
+                    ctx.fillStyle = color;
+                    ctx.fillRect(segment.x * gridSize + 2, segment.y * gridSize + 2, gridSize - 4, gridSize - 4);
+                    
+                    // Tana naqshlari
+                    ctx.fillStyle = 'rgba(255,255,255,0.1)';
+                    ctx.fillRect(segment.x * gridSize + 4, segment.y * gridSize + 4, gridSize - 8, gridSize - 8);
+                }
+            });
+        }
+        
+        function gameOver() {
+            gameRunning = false;
+            clearInterval(gameInterval);
+            playSound('gameOver');
+            
+            document.getElementById('finalScore').textContent = score;
+            setTimeout(() => {
+                document.getElementById('gameOverScreen').style.display = 'block';
+            }, 500);
+        }
+        
+        function restartGame() {
+            clearInterval(gameInterval);
+            initGame();
+        }
+        
+        function exitGame() {
+            clearInterval(gameInterval);
+            gameRunning = false;
+            document.getElementById('gameScreen').style.display = 'none';
+            document.getElementById('gameOverScreen').style.display = 'none';
+            document.getElementById('menuScreen').style.display = 'flex';
+        }
+        
+        // Klaviatura boshqaruvi
+        document.addEventListener('keydown', (e) => {
+            if (!gameRunning) return;
+            
+            const key = e.key.toLowerCase();
+            
+            if ((key === 'arrowleft' || key === 'a') && dx !== 1) {
+                dx = -1; dy = 0;
+            } else if ((key === 'arrowright' || key === 'd') && dx !== -1) {
+                dx = 1; dy = 0;
+            } else if ((key === 'arrowup' || key === 'w') && dy !== 1) {
+                dx = 0; dy = -1;
+            } else if ((key === 'arrowdown' || key === 's') && dy !== -1) {
+                dx = 0; dy = 1;
+            }
+        });
+        
+        // Touch boshqaruvi
+        let touchStartX = 0;
+        let touchStartY = 0;
+        
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+        });
+        
+        document.addEventListener('touchend', (e) => {
+            if (!gameRunning) return;
+            
+            const touchEndX = e.changedTouches[0].clientX;
+            const touchEndY = e.changedTouches[0].clientY;
+            
+            const deltaX = touchEndX - touchStartX;
+            const deltaY = touchEndY - touchStartY;
+            
+            if (Math.abs(deltaX) > Math.abs(deltaY)) {
+                if (deltaX > 50 && dx !== -1) {
+                    dx = 1; dy = 0;
+                } else if (deltaX < -50 && dx !== 1) {
+                    dx = -1; dy = 0;
+                }
+            } else {
+                if (deltaY > 50 && dy !== -1) {
+                    dx = 0; dy = 1;
+                } else if (deltaY < -50 && dy !== 1) {
+                    dx = 0; dy = -1;
+                }
+            }
+        });
+        
+        // Ekran o'lchamini o'zgartirish
+        window.addEventListener('resize', () => {
+            if (canvas && gameRunning) {
+                canvas.width = window.innerWidth - 40;
+                canvas.height = window.innerHeight - 120;
+                
+                const cols = Math.floor(canvas.width / gridSize);
+                const rows = Math.floor(canvas.height / gridSize);
+                
+                canvas.width = cols * gridSize;
+                canvas.height = rows * gridSize;
+            }
+        });
+    </script>
+</body>
+</html>
